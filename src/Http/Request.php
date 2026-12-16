@@ -21,6 +21,22 @@ final class Request
         $this->jsonPayload = [];
     }
 
+    /**
+     * Create a request without superglobals (mainly for tests).
+     *
+     * @param array<string, mixed> $query
+     * @param array<string, string> $headers Header names are case-insensitive.
+     */
+    public static function create(
+        string $method = 'GET',
+        string $path = '/',
+        array $query = [],
+        array $headers = [],
+        ?string $rawBody = null
+    ): self {
+        return new self(strtoupper($method), $path, $query, array_change_key_case($headers, CASE_LOWER), $rawBody);
+    }
+
     public static function fromGlobals(): self
     {
         $method = strtoupper($_SERVER['REQUEST_METHOD'] ?? 'GET');
