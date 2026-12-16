@@ -17,6 +17,10 @@ spl_autoload_register(static function (string $class): void {
 });
 
 use App\Config\Config;
+use App\Http\Exceptions\HttpException;
+use App\Http\Request;
+use App\Http\Response;
+use App\Middleware\AuthMiddleware;
 use App\Security\Jwt\InvalidJwtSecretException;
 use App\Security\Jwt\JwtManager;
 
@@ -95,3 +99,36 @@ if ($previousDriver === null) {
 } else {
     $_ENV['DB_DRIVER'] = $previousDriver;
 }
+
+// AuthMiddleware: missing/invalid tokens are rejected, valid tokens pass through.
+$auth = new AuthMiddleware($manager);
+$next = static fn (Request $request): Response => new Response(
+    json_encode(['sub' => $request->getAttribute('auth')['sub'] ?? null], JSON_THROW_ON_ERROR)
+);
+
+$statusFor = static function (Request $request) use ($auth, $next): ?int {
+    try {
+        $auth->process($request, $next);
+    } catch (HttpException $exception) {
+        return $exception->getStatusCode();
+    }
+
+    return null;
+};
+
+check($statusFor(Request::create('GET', '/api/v1/users')) === 401, 'missing Authorization header yields 401');
+check(
+    $statusFor(Request::create('GET', '/api/v1/users', [], ['Authorization' => 'Bearer not-a-token'])) === 401,
+    'invalid token yields 401'
+);
+check(
+    $statusFor(Request::create('GET', '/api/v1/users', [], ['Authorization' => 'Basic abc'])) === 401,
+    'non-Bearer Authorization header yields 401'
+);
+
+$authenticated = $auth->process(
+    Request::create('GET', '/api/v1/users', [], ['authorization' => 'Bearer ' . $token]),
+    $next
+);
+check($authenticated->getStatusCode() === 200, 'valid token passes AuthMiddleware');
+check(json_decode($authenticated->getBody(), true)['sub'] === 42, 'auth claims are attached to the request');
