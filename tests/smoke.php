@@ -16,6 +16,7 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
+use App\Config\Config;
 use App\Security\Jwt\InvalidJwtSecretException;
 use App\Security\Jwt\JwtManager;
 
@@ -53,3 +54,44 @@ try {
     $tooShort = true;
 }
 check($tooShort, 'too short secret raises InvalidJwtSecretException');
+
+// Config must refuse to start without a usable JWT_SECRET (no insecure fallback).
+$previousSecret = $_ENV['JWT_SECRET'] ?? null;
+$previousDriver = $_ENV['DB_DRIVER'] ?? null;
+$_ENV['DB_DRIVER'] = 'mysql'; // Config only builds the DSN; no connection is opened.
+
+$configRejects = static function (?string $secret): bool {
+    if ($secret === null) {
+        unset($_ENV['JWT_SECRET']);
+    } else {
+        $_ENV['JWT_SECRET'] = $secret;
+    }
+
+    try {
+        new Config(sys_get_temp_dir());
+    } catch (RuntimeException) {
+        return true;
+    }
+
+    return false;
+};
+
+check($configRejects(null), 'missing JWT_SECRET aborts startup');
+check($configRejects(''), 'empty JWT_SECRET aborts startup');
+check($configRejects(str_repeat('s', 31)), 'too short JWT_SECRET aborts startup');
+check($configRejects('please-change-me-super-secret-key'), 'known example JWT_SECRET aborts startup');
+
+$_ENV['JWT_SECRET'] = str_repeat('v', 48);
+$validConfig = new Config(sys_get_temp_dir());
+check($validConfig->get('jwt.secret') === str_repeat('v', 48), 'valid JWT_SECRET is accepted');
+
+if ($previousSecret === null) {
+    unset($_ENV['JWT_SECRET']);
+} else {
+    $_ENV['JWT_SECRET'] = $previousSecret;
+}
+if ($previousDriver === null) {
+    unset($_ENV['DB_DRIVER']);
+} else {
+    $_ENV['DB_DRIVER'] = $previousDriver;
+}
