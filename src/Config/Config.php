@@ -117,11 +117,37 @@ final class Config
         return $databaseDirectory . '/database.sqlite';
     }
 
+    /** Publicly known example value from older .env.example files; never usable. */
+    private const REJECTED_JWT_SECRETS = ['please-change-me-super-secret-key'];
+
+    /** firebase/php-jwt >= 7 rejects HS256 keys shorter than 256 bit (32 bytes). */
+    private const MIN_JWT_SECRET_BYTES = 32;
+
     private function resolveJwtSecret(): string
     {
         $secret = $_ENV['JWT_SECRET'] ?? null;
+
         if ($secret === null || $secret === '') {
-            return 'please-change-me-super-secret-key';
+            throw new RuntimeException(
+                'JWT_SECRET is not set. Set a random secret of at least 32 bytes '
+                . '(for example via `openssl rand -base64 48`) in your environment; '
+                . 'there is intentionally no default value.'
+            );
+        }
+
+        if (in_array($secret, self::REJECTED_JWT_SECRETS, true)) {
+            throw new RuntimeException(
+                'JWT_SECRET still contains the publicly known example value. '
+                . 'Replace it with a random secret of at least 32 bytes '
+                . '(for example via `openssl rand -base64 48`).'
+            );
+        }
+
+        if (strlen($secret) < self::MIN_JWT_SECRET_BYTES) {
+            throw new RuntimeException(sprintf(
+                'JWT_SECRET must be at least %d bytes long for HS256.',
+                self::MIN_JWT_SECRET_BYTES
+            ));
         }
 
         return $secret;
