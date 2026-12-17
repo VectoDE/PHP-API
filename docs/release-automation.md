@@ -11,7 +11,7 @@ Configuration lives in `release-please-config.json` and `.release-please-manifes
 
 ## One-time setup still required (owner)
 
-The Muse GitHub App integration currently cannot write workflow files (`403 Resource not accessible by integration` when pushing `.github/workflows/release-please.yml`). Until the app is granted the **Workflows** permission (or the file is added manually), release automation is configured but not active. Add the following file as `.github/workflows/release-please.yml`:
+The current GitHub App integration currently cannot write workflow files (`403 Resource not accessible by integration` when pushing `.github/workflows/release-please.yml`). Until the app is granted the **Workflows** permission (or the file is added manually), release automation is configured but not active. Add the following file as `.github/workflows/release-please.yml`:
 
 ```yaml
 name: Release Please
