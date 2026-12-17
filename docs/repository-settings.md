@@ -1,6 +1,6 @@
 # Repository settings (owner checklist)
 
-Most repository configuration lives in files (CI, Semgrep, Dependabot, templates, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `LICENSE`, `CHANGELOG.md`, Release Please config). The settings below can only be changed by the repository owner in GitHub Settings; the Muse GitHub App integration has no tool for them and cannot write workflow files (`403 Resource not accessible by integration`).
+Most repository configuration lives in files (CI, Semgrep, Dependabot, templates, `SECURITY.md`, `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, `LICENSE`, `CHANGELOG.md`, Release Please config). The settings below can only be changed by the repository owner in GitHub Settings; the current GitHub App integration has no tool for them and cannot write workflow files (`403 Resource not accessible by integration`).
 
 ## Branch protection / ruleset for `main`
 
