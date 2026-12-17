@@ -1,5 +1,11 @@
 # Enterprise-ready PHP API Skeleton
 
+[![CI](https://github.com/VectoDE/PHP-API/actions/workflows/ci.yml/badge.svg)](https://github.com/VectoDE/PHP-API/actions/workflows/ci.yml)
+[![Semgrep](https://github.com/VectoDE/PHP-API/actions/workflows/semgrep.yml/badge.svg)](https://github.com/VectoDE/PHP-API/actions/workflows/semgrep.yml)
+[![OpenSSF Scorecard](https://api.securityscorecards.dev/projects/github.com/VectoDE/PHP-API/badge)](https://securityscorecards.dev/viewer/?uri=github.com/VectoDE/PHP-API)
+[![PHP](https://img.shields.io/badge/PHP-%3E%3D8.1-777BB4?logo=php&logoColor=white)](composer.json)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
 A production-focused REST API skeleton built with PHP 8, Composer, MySQL (via PDO), and JWT authentication. The project embraces PSR-4 autoloading, structured application layers, centralized configuration, request validation, and Monolog logging to provide an enterprise foundation for user management, role-based access control, and project delivery workflows.
 
 ## Features
@@ -195,3 +201,11 @@ vendor/bin/phpunit
 ## License
 
 Released under the [MIT License](LICENSE).
+
+## Contributing, security, and releases
+
+- [Contributing](CONTRIBUTING.md) · [Code of Conduct](CODE_OF_CONDUCT.md)
+- [Security policy](SECURITY.md) – please report vulnerabilities privately.
+- [Changelog](CHANGELOG.md) · [Release automation](docs/release-automation.md) ·
+  [Repository settings](docs/repository-settings.md)
+- Licensed under the [MIT License](LICENSE).
