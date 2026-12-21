@@ -198,6 +198,18 @@ vendor/bin/phpunit
 - Behind a reverse proxy, terminate TLS and forward the scheme to maintain accurate issuer metadata.
 - Use a process manager (e.g. `php-fpm` behind Nginx or Apache) for real production deployments.
 
+## Release verification
+
+Every release publishes `php-api-<version>.tar.gz`, `sbom.cdx.json` and `SHA256SUMS.txt` together with a build-provenance attestation:
+
+```bash
+gh release download <version> -R VectoDE/PHP-API
+sha256sum -c SHA256SUMS.txt
+gh attestation verify php-api-<version>.tar.gz -R VectoDE/PHP-API
+```
+
+Details: [Release automation](docs/release-automation.md).
+
 ## License
 
 Released under the [MIT License](LICENSE).
